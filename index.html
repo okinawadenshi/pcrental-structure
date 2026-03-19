@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>沖縄電子 PCレンタル業務整理</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+      color: white;
+      padding: 1.8rem 2rem;
+    }
+    .header h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+    .header .subtitle { opacity: 0.75; font-size: 0.85rem; margin-bottom: 1.2rem; }
+    .stats-row { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+    .stat-chip {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 20px;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.8rem;
+    }
+    .stat-chip strong { font-size: 0.95rem; }
+
+    /* ===== TABS ===== */
+    .tab-nav {
+      background: white;
+      display: flex;
+      border-bottom: 2px solid #e2e8f0;
+      padding: 0 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 0.85rem 1.3rem;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 0.88rem;
+      color: #718096;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: #2b6cb0; background: #f7fafc; }
+    .tab-btn.active { color: #2b6cb0; border-bottom-color: #2b6cb0; font-weight: 700; }
+
+    /* ===== CONTENT ===== */
+    .tab-content { display: none; padding: 1.5rem; max-width: 1100px; margin: 0 auto; }
+    .tab-content.active { display: block; }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      color: #2d3748;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 1rem;
+      background: #3182ce;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* ===== FLOW ===== */
+    .flow-wrapper { overflow-x: auto; padding-bottom: 0.5rem; }
+    .flow-container {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      min-width: max-content;
+      padding: 0.5rem 0 1rem;
+    }
+    .flow-step {
+      width: 130px;
+      background: white;
+      border-radius: 10px;
+      padding: 0.9rem 0.7rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.09);
+      text-align: center;
+      border-top: 3px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+    .flow-step.auto-step { border-top-color: #68d391; }
+    .flow-step.manual-step { border-top-color: #fc8181; }
+    .flow-step .step-num {
+      width: 22px; height: 22px;
+      background: #2b6cb0; color: white;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700;
+      margin: 0 auto 0.5rem;
+    }
+    .flow-step.manual-step .step-num { background: #e53e3e; }
+    .flow-step .step-icon { font-size: 1.3rem; margin-bottom: 0.3rem; }
+    .flow-step .step-title { font-size: 0.78rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .flow-step .step-detail { font-size: 0.68rem; color: #718096; line-height: 1.4; }
+    .flow-tag {
+      display: inline-block;
+      border-radius: 4px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 0.12rem 0.4rem;
+      margin-top: 0.45rem;
+    }
+    .tag-auto { background: #f0fff4; color: #276749; border: 1px solid #68d391; }
+    .tag-manual { background: #fff5f5; color: #c53030; border: 1px solid #fc8181; }
+    .flow-arrow {
+      width: 28px;
+      display: flex; align-items: center; justify-content: center;
+      color: #cbd5e0;
+      font-size: 1.1rem;
+      margin-top: 2rem;
+      flex-shrink: 0;
+    }
+
+    /* ===== SYSTEM MAP ===== */
+    .sysmap-card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.09);
+    }
+    .legend {
+      display: flex; gap: 1.5rem; margin-bottom: 1.5rem; flex-wrap: wrap;
+    }
+    .legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; color: #4a5568; }
+    .legend-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .legend-line {
+      width: 36px; height: 2px; flex-shrink: 0;
+    }
+    .legend-line.auto { background: #48bb78; }
+    .legend-line.manual { background: repeating-linear-gradient(to right, #fc8181 0, #fc8181 5px, transparent 5px, transparent 9px); }
+    .legend-line.unknown { background: repeating-linear-gradient(to right, #a0aec0 0, #a0aec0 5px, transparent 5px, transparent 9px); }
+
+    .nodes-area {
+      position: relative;
+      height: 460px;
+    }
+    .connections-svg {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .sys-node {
+      position: absolute;
+      background: white;
+      border-radius: 10px;
+      padding: 0.75rem 0.85rem;
+      text-align: center;
+      min-width: 115px;
+      max-width: 130px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.11);
+      border: 2px solid #e2e8f0;
+      cursor: default;
+      z-index: 10;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .sys-node:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.15); }
+    .sys-node .node-icon { font-size: 1.4rem; margin-bottom: 0.25rem; }
+    .sys-node .node-name { font-size: 0.78rem; font-weight: 700; line-height: 1.3; }
+    .sys-node .node-sub { font-size: 0.62rem; color: #718096; margin-top: 0.2rem; line-height: 1.3; }
+    .sys-node.center-node { border-color: #3182ce; background: #ebf8ff; }
+    .sys-node.onprem-node { border-color: #d69e2e; background: #fffff0; }
+    .sys-node.noapi-node { border-color: #fc8181; }
+    .badge {
+      display: inline-block;
+      font-size: 0.58rem;
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+      margin-top: 0.3rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .badge-auto  { background: #c6f6d5; color: #1a4731; }
+    .badge-noapi { background: #fed7d7; color: #822727; }
+    .badge-onprem { background: #faf089; color: #744210; }
+    .badge-check { background: #e9d8fd; color: #553c9a; }
+    .badge-center { background: #bee3f8; color: #1a365d; }
+    .badge-manual { background: #fed7d7; color: #822727; }
+
+    /* ===== TOOLTIP ===== */
+    .tooltip {
+      position: fixed;
+      background: #2d3748;
+      color: white;
+      padding: 0.6rem 0.85rem;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      max-width: 220px;
+      pointer-events: none;
+      z-index: 9999;
+      display: none;
+      line-height: 1.6;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+
+    /* ===== SYSTEM TABLE ===== */
+    .sys-table-wrap {
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      overflow-x: auto;
+    }
+    .sys-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; min-width: 600px; }
+    .sys-table th {
+      background: #edf2f7; padding: 0.75rem 1rem;
+      text-align: left; font-weight: 700; color: #4a5568;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .sys-table td { padding: 0.75rem 1rem; border-bottom: 1px solid #f0f4f8; vertical-align: top; }
+    .sys-table tr:last-child td { border-bottom: none; }
+    .sys-table tr:hover td { background: #f7fafc; }
+    .api-ok  { color: #276749; font-weight: 700; }
+    .api-no  { color: #c53030; font-weight: 700; }
+    .api-unk { color: #553c9a; font-weight: 700; }
+
+    .alert-box {
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      font-size: 0.83rem;
+      line-height: 1.8;
+      margin-top: 1rem;
+    }
+    .alert-red   { background: #fff5f5; border-left: 4px solid #fc8181; color: #4a5568; }
+    .alert-blue  { background: #ebf8ff; border-left: 4px solid #3182ce; color: #2c5282; }
+    .alert-green { background: #f0fff4; border-left: 4px solid #48bb78; color: #276749; }
+
+    /* ===== ISSUES ===== */
+    .issues-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+    .issue-card {
+      background: white;
+      border-radius: 10px;
+      padding: 1.1rem 1.2rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      border-left: 4px solid;
+    }
+    .issue-card.high { border-left-color: #fc8181; }
+    .issue-card.mid  { border-left-color: #f6ad55; }
+    .issue-card.low  { border-left-color: #68d391; }
+    .issue-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+    .priority {
+      font-size: 0.62rem; font-weight: 700;
+      padding: 0.18rem 0.5rem; border-radius: 10px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .high .priority { background: #fff5f5; color: #c53030; }
+    .mid  .priority { background: #fffaf0; color: #c05621; }
+    .low  .priority { background: #f0fff4; color: #276749; }
+    .issue-title { font-weight: 700; font-size: 0.88rem; }
+    .issue-desc { font-size: 0.78rem; color: #4a5568; line-height: 1.65; }
+    .impact { margin-top: 0.55rem; font-size: 0.73rem; color: #e53e3e; font-weight: 600; }
+
+    /* ===== TO-BE ===== */
+    .tobe-group { margin-bottom: 1.5rem; }
+    .tobe-group-title {
+      font-size: 0.88rem; font-weight: 700;
+      color: #2b6cb0; margin-bottom: 0.8rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid #bee3f8;
+    }
+    .tobe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 0.8rem;
+    }
+    .tobe-item {
+      background: white;
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+      display: flex; gap: 0.75rem; align-items: flex-start;
+    }
+    .tobe-icon { font-size: 1.25rem; flex-shrink: 0; margin-top: 0.1rem; }
+    .tobe-title { font-size: 0.83rem; font-weight: 700; margin-bottom: 0.2rem; }
+    .tobe-desc { font-size: 0.73rem; color: #718096; line-height: 1.5; }
+    .tobe-item.priority-h { border-left: 3px solid #fc8181; }
+    .tobe-item.priority-m { border-left: 3px solid #f6ad55; }
+
+    /* ===== BOT TAB ===== */
+    .bot-overview {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 640px) { .bot-overview { grid-template-columns: 1fr; } }
+    .bot-channel-card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.3rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.09);
+      border-top: 4px solid;
+    }
+    .bot-channel-card.web { border-top-color: #3182ce; }
+    .bot-channel-card.line { border-top-color: #00b900; }
+    .bot-channel-card .ch-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .bot-channel-card .ch-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .bot-channel-card .ch-desc { font-size: 0.78rem; color: #4a5568; line-height: 1.6; }
+    .bot-channel-card .ch-tag {
+      display: inline-block; margin-top: 0.7rem;
+      font-size: 0.7rem; font-weight: 700;
+      padding: 0.2rem 0.6rem; border-radius: 10px;
+    }
+    .tag-web  { background: #ebf8ff; color: #2b6cb0; }
+    .tag-line { background: #f0fff4; color: #276749; }
+
+    .qa-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .qa-item {
+      background: white; border-radius: 8px;
+      padding: 0.9rem 1.1rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+      display: flex; gap: 0.8rem;
+    }
+    .qa-item .q-mark {
+      font-size: 0.75rem; font-weight: 800;
+      color: white; background: #2b6cb0;
+      border-radius: 50%; width: 22px; height: 22px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 0.1rem;
+    }
+    .qa-item .q-text { font-size: 0.82rem; font-weight: 600; color: #2d3748; margin-bottom: 0.3rem; }
+    .qa-item .a-text { font-size: 0.78rem; color: #4a5568; line-height: 1.55; }
+
+    .flow-bot {
+      display: flex; align-items: center; gap: 0;
+      overflow-x: auto; padding: 0.5rem 0 1rem;
+      flex-wrap: nowrap;
+    }
+    .flow-bot-step {
+      background: white; border-radius: 10px;
+      padding: 0.8rem 0.9rem; text-align: center;
+      min-width: 120px; flex-shrink: 0;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.09);
+      font-size: 0.75rem;
+    }
+    .flow-bot-step .fb-icon { font-size: 1.4rem; margin-bottom: 0.3rem; }
+    .flow-bot-step .fb-title { font-weight: 700; margin-bottom: 0.2rem; }
+    .flow-bot-step .fb-sub { color: #718096; font-size: 0.68rem; line-height: 1.3; }
+    .flow-bot-arrow {
+      color: #a0aec0; font-size: 1.2rem;
+      flex-shrink: 0; width: 28px; text-align: center;
+    }
+
+    /* ===== CHAT WIDGET ===== */
+    #chatBtn {
+      position: fixed; bottom: 24px; right: 24px;
+      width: 58px; height: 58px;
+      background: linear-gradient(135deg, #2b6cb0, #3182ce);
+      border-radius: 50%; border: none; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(43,108,176,0.45);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; z-index: 9000;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    #chatBtn:hover { transform: scale(1.08); box-shadow: 0 6px 20px rgba(43,108,176,0.55); }
+    #chatBadge {
+      position: fixed; bottom: 72px; right: 20px;
+      background: #e53e3e; color: white;
+      border-radius: 10px; font-size: 0.65rem; font-weight: 700;
+      padding: 0.15rem 0.4rem; z-index: 9001;
+    }
+    #chatWindow {
+      position: fixed; bottom: 92px; right: 24px;
+      width: 340px; height: 500px;
+      background: white; border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      display: none; flex-direction: column;
+      z-index: 8999; overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+    #chatWindow.open { display: flex; }
+    .chat-header {
+      background: linear-gradient(135deg, #1a365d, #2b6cb0);
+      color: white; padding: 1rem;
+      display: flex; align-items: center; gap: 0.7rem;
+    }
+    .chat-header .bot-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+    .chat-header .bot-name { font-weight: 700; font-size: 0.9rem; }
+    .chat-header .bot-status { font-size: 0.68rem; opacity: 0.8; }
+    .chat-header .close-btn {
+      margin-left: auto; background: none; border: none;
+      color: white; font-size: 1.2rem; cursor: pointer; opacity: 0.8;
+      padding: 0.2rem;
+    }
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 1rem;
+      display: flex; flex-direction: column; gap: 0.7rem;
+      background: #f7fafc;
+    }
+    .msg { display: flex; gap: 0.5rem; align-items: flex-end; }
+    .msg.bot { justify-content: flex-start; }
+    .msg.user { justify-content: flex-end; }
+    .msg-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #2b6cb0; display: flex;
+      align-items: center; justify-content: center;
+      font-size: 0.75rem; flex-shrink: 0; color: white;
+    }
+    .msg-bubble {
+      max-width: 230px; padding: 0.6rem 0.8rem;
+      border-radius: 12px; font-size: 0.78rem; line-height: 1.55;
+    }
+    .msg.bot  .msg-bubble { background: white; border: 1px solid #e2e8f0; border-bottom-left-radius: 3px; color: #2d3748; }
+    .msg.user .msg-bubble { background: #2b6cb0; color: white; border-bottom-right-radius: 3px; }
+    .quick-replies {
+      display: flex; flex-wrap: wrap; gap: 0.4rem;
+      padding: 0.7rem 1rem 0.4rem;
+      background: #f7fafc; border-top: 1px solid #e2e8f0;
+    }
+    .qr-btn {
+      background: white; border: 1.5px solid #3182ce;
+      color: #2b6cb0; border-radius: 16px;
+      padding: 0.3rem 0.7rem; font-size: 0.72rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s; font-family: inherit;
+    }
+    .qr-btn:hover { background: #ebf8ff; }
+    .chat-input-row {
+      display: flex; gap: 0.4rem; padding: 0.7rem;
+      background: white; border-top: 1px solid #e2e8f0;
+    }
+    .chat-input {
+      flex: 1; border: 1.5px solid #e2e8f0; border-radius: 20px;
+      padding: 0.4rem 0.8rem; font-size: 0.78rem;
+      font-family: inherit; outline: none;
+    }
+    .chat-input:focus { border-color: #3182ce; }
+    .chat-send {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: #2b6cb0; border: none; cursor: pointer;
+      color: white; font-size: 0.9rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .demo-label {
+      text-align: center; padding: 0.3rem;
+      font-size: 0.62rem; color: #a0aec0; background: white;
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <h1>🖥️ 沖縄電子 PCレンタル業務 システム整理</h1>
+  <p class="subtitle">システム相談用資料｜2026年3月</p>
+  <div class="stats-row">
+    <div class="stat-chip">稼働台数 <strong>600台</strong> → 目標<strong>1,000台</strong></div>
+    <div class="stat-chip">担当スタッフ <strong>3名</strong>（標準化運用を目指す）</div>
+    <div class="stat-chip">月間新規件数 <strong>約10件</strong>（個人短期が多い）</div>
+    <div class="stat-chip">顧客構成 <strong>個人・法人 半々</strong></div>
+    <div class="stat-chip">レンタル期間 <strong>1ヶ月〜3年</strong></div>
+  </div>
+</header>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('flow', this)">① 業務フロー（As-Is）</button>
+  <button class="tab-btn" onclick="switchTab('systems', this)">② システム構成</button>
+  <button class="tab-btn" onclick="switchTab('issues', this)">③ 課題一覧</button>
+  <button class="tab-btn" onclick="switchTab('tobe', this)">④ 改善案（To-Be）</button>
+  <button class="tab-btn" onclick="switchTab('bot', this)">⑤ 問い合わせBot構想</button>
+</nav>
+
+<!-- ===================== ① 業務フロー ===================== -->
+<div id="tab-flow" class="tab-content active">
+  <p class="section-title">現在の業務フロー（As-Is）</p>
+
+  <div class="flow-wrapper">
+    <div class="flow-container">
+
+      <div class="flow-step auto-step">
+        <div class="step-num">1</div>
+        <div class="step-icon">📝</div>
+        <div class="step-title">申込み</div>
+        <div class="step-detail">WEBサイトの<br>Notionフォーム</div>
+        <div><span class="flow-tag tag-auto">自動</span></div>
+      </div>
+      <div class="flow-arrow">▶</div>
+
+      <div class="flow-step auto-step">
+        <div class="step-num">2</div>
+        <div class="step-icon">🗂️</div>
+        <div class="step-title">案件生成</div>
+        <div class="step-detail">NotionのDBに<br>自動登録</div>
+        <div><span class="flow-tag tag-auto">自動</span></div>
+      </div>
+      <div class="flow-arrow">▶</div>
+
+      <div class="flow-step manual-step">
+        <div class="step-num">3</div>
+        <div class="step-icon">✉️</div>
+        <div class="step-title">初期対応</div>
+        <div class="step-detail">受付完了メール<br>手動送信</div>
+        <div><span class="flow-tag tag-manual">⚠ 手動</span></div>
+      </div>
+      <div class="flow-arrow">▶</div>
+
+      <div class="flow-step manual-step">
+        <div class="step-num">4</div>
+        <div class="step-icon">☁️</div>
+        <div class="step-title">Office対応</div>
+        <div class="step-detail">イカズチで<br>開通申請・設定</div>
+        <div><span class="flow-tag tag-manual">⚠ 手動</span></div>
+      </div>
+      <div class="flow-arrow">▶</div>
+
+      <div class="flow-step">
+        <div class="step-num">5</div>
+        <div class="step-icon">💻</div>
+        <div class="step-title">PC準備</div>
+        <div class="step-detail">在庫確保・<br>初期設定・番号付与</div>
+      </div>
+      <div class="flow-arrow">▶</div>
+
+      <div class="flow-step manual-step">
+        <div class="step-num">6</div>
+        <div class="step-icon">💳</div>
+        <div class="step-title">支払い処理</div>
+        <div class="step-detail">Square送付・<br>入金確認（手動）</div>
+        <div><span class="flow-tag tag-manual">⚠ 手動</span></div>
+      </div>
+      <div class="flow-arrow">▶</div>
+
+      <div class="flow-step">
+        <div class="step-num">7</div>
+        <div class="step-icon">📦</div>
+        <div class="step-title">納品</div>
+        <div class="step-detail">レンタル開始日<br>に引き渡し</div>
+      </div>
+      <div class="flow-arrow">▶</div>
+
+      <div class="flow-step manual-step">
+        <div class="step-num">8</div>
+        <div class="step-icon">🔔</div>
+        <div class="step-title">契約管理</div>
+        <div class="step-detail">更新確認メール<br>手動送信</div>
+        <div><span class="flow-tag tag-manual">⚠ 手動</span></div>
+      </div>
+      <div class="flow-arrow">▶</div>
+
+      <div class="flow-step manual-step">
+        <div class="step-num">9</div>
+        <div class="step-icon">↩️</div>
+        <div class="step-title">返却処理</div>
+        <div class="step-detail">Notion更新<br>Office停止（手動）</div>
+        <div><span class="flow-tag tag-manual">⚠ 手動</span></div>
+      </div>
+      <div class="flow-arrow">▶</div>
+
+      <div class="flow-step manual-step">
+        <div class="step-num">10</div>
+        <div class="step-icon">📊</div>
+        <div class="step-title">在庫・残価</div>
+        <div class="step-detail">商蔵奉行で<br>手動計算・確認</div>
+        <div><span class="flow-tag tag-manual">⚠ 手動</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="alert-box alert-red" style="margin-top:1rem;">
+    <strong>⚠️ フロー上の主な問題点：</strong><br>
+    10ステップのうち <strong>7ステップが手動対応</strong>。特に「受付完了メール」「入金確認」「更新案内」「返却時のOffice停止」は送り忘れ・確認漏れが発生しやすい。<br>
+    土日の申し込みは翌営業日まで対応できず、顧客から確認電話が入る状況が続いている。
+  </div>
+
+  <div style="margin-top:1rem; display:flex; gap:1rem; flex-wrap:wrap;">
+    <div style="background:white;border-radius:8px;padding:0.8rem 1.2rem;box-shadow:0 1px 3px rgba(0,0,0,0.08);display:flex;align-items:center;gap:0.6rem;">
+      <span style="font-size:1.2rem;">🟢</span>
+      <span style="font-size:0.8rem;"><strong>自動化済み：</strong>フォーム申込み → Notion DB登録（2ステップ）</span>
+    </div>
+    <div style="background:white;border-radius:8px;padding:0.8rem 1.2rem;box-shadow:0 1px 3px rgba(0,0,0,0.08);display:flex;align-items:center;gap:0.6rem;">
+      <span style="font-size:1.2rem;">🔴</span>
+      <span style="font-size:0.8rem;"><strong>手動対応：</strong>メール送信・入金確認・Office管理・残価計算（7ステップ）</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ② システム構成 ===================== -->
+<div id="tab-systems" class="tab-content">
+  <p class="section-title">システム関係図</p>
+
+  <div class="sysmap-card">
+    <div class="legend">
+      <div class="legend-item"><div class="legend-line auto"></div> 自動連携（API）</div>
+      <div class="legend-item"><div class="legend-line manual"></div> 連携なし（手動対応）</div>
+      <div class="legend-item"><div class="legend-line unknown"></div> 連携方法 要確認</div>
+    </div>
+
+    <div class="nodes-area" id="nodesArea">
+      <svg class="connections-svg" id="connectionsSvg"></svg>
+
+      <!-- フォーム -->
+      <div class="sys-node" id="node-form" style="left:370px; top:10px;">
+        <div class="node-icon">📝</div>
+        <div class="node-name">申込みフォーム</div>
+        <div class="node-sub">Notion埋め込み</div>
+        <div><span class="badge badge-auto">自動登録</span></div>
+      </div>
+
+      <!-- Notion（中心） -->
+      <div class="sys-node center-node" id="node-notion" style="left:355px; top:130px;">
+        <div class="node-icon">📊</div>
+        <div class="node-name">Notion 案件DB</div>
+        <div class="node-sub">案件・顧客・契約管理</div>
+        <div><span class="badge badge-center">中心システム</span></div>
+      </div>
+
+      <!-- Square -->
+      <div class="sys-node" id="node-square" style="left:60px; top:250px;">
+        <div class="node-icon">💳</div>
+        <div class="node-name">Square</div>
+        <div class="node-sub">クレカ決済</div>
+        <div><span class="badge badge-auto">API連携可</span></div>
+      </div>
+
+      <!-- イカズチ -->
+      <div class="sys-node noapi-node" id="node-ikazuchi" style="left:660px; top:250px;">
+        <div class="node-icon">☁️</div>
+        <div class="node-name">イカズチ</div>
+        <div class="node-sub">Officeライセンス管理<br>（ダイワボウ）</div>
+        <div><span class="badge badge-noapi">APIなし</span></div>
+      </div>
+
+      <!-- 商蔵奉行 -->
+      <div class="sys-node onprem-node" id="node-bugyo" style="left:330px; top:310px;">
+        <div class="node-icon">🏭</div>
+        <div class="node-name">商蔵奉行</div>
+        <div class="node-sub">販売管理・在庫・残価<br>（オンプレ）</div>
+        <div>
+          <span class="badge badge-onprem">オンプレ</span>
+          <span class="badge badge-noapi">APIなし</span>
+        </div>
+      </div>
+
+      <!-- TK経理 -->
+      <div class="sys-node" id="node-tk" style="left:590px; top:390px;">
+        <div class="node-icon">📒</div>
+        <div class="node-name">TK経理システム</div>
+        <div class="node-sub">入金・経理管理</div>
+        <div><span class="badge badge-check">連携 要確認</span></div>
+      </div>
+
+      <!-- GPTs -->
+      <div class="sys-node" id="node-gpts" style="left:60px; top:390px;">
+        <div class="node-icon">🤖</div>
+        <div class="node-name">GPTs（ChatGPT）</div>
+        <div class="node-sub">メール補助ツール</div>
+        <div><span class="badge badge-manual">手動補助</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="alert-box alert-red">
+    <strong>🔴 問題の構造：</strong><br>
+    6つのシステムがすべて個別に動いており、<strong>自動連携しているのはフォーム→Notion間のみ</strong>。<br>
+    商蔵奉行（オンプレ・APIなし）とイカズチ（APIなし）の2つが連携のボトルネックになっており、これらに関わる操作はすべて人手に依存している。
+  </div>
+
+  <div style="margin-top:1.5rem;">
+    <p class="section-title">システム一覧</p>
+    <div class="sys-table-wrap">
+      <table class="sys-table">
+        <thead>
+          <tr>
+            <th>用途</th>
+            <th>ツール</th>
+            <th>種別</th>
+            <th>API連携</th>
+            <th>備考</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>案件・顧客管理</td>
+            <td><strong>Notion</strong></td>
+            <td>クラウド</td>
+            <td class="api-ok">✅ 可</td>
+            <td>フォーム申込みからDB自動登録。リマインド機能も使用中</td>
+          </tr>
+          <tr>
+            <td>クレカ決済</td>
+            <td><strong>Square</strong></td>
+            <td>クラウド</td>
+            <td class="api-ok">✅ 可</td>
+            <td>入力フォームを手動送付。入金確認も手動。API連携が可能なため自動化の余地あり</td>
+          </tr>
+          <tr>
+            <td>販売管理・在庫・残価</td>
+            <td><strong>商蔵奉行</strong></td>
+            <td style="color:#b7791f;font-weight:700;">⚠ オンプレ</td>
+            <td class="api-no">❌ 不可</td>
+            <td>オンプレのためAPI不可。在庫管理を新システムに移行できれば、請求・売上も切り離し可能と判断している</td>
+          </tr>
+          <tr>
+            <td>経理・入金管理</td>
+            <td><strong>TK系経理システム</strong></td>
+            <td>不明</td>
+            <td class="api-unk">❓ 要確認</td>
+            <td>月末締め翌月払いなどの入金管理。商蔵奉行と別管理。連携可否は未確認</td>
+          </tr>
+          <tr>
+            <td>Officeライセンス管理</td>
+            <td><strong>イカズチ（ダイワボウ）</strong></td>
+            <td>クラウド</td>
+            <td class="api-no">❌ 不可</td>
+            <td>APIなし。CSVダウンロードのみ対応。開通・停止の手続きはすべて管理画面で手動操作</td>
+          </tr>
+          <tr>
+            <td>メール補助</td>
+            <td><strong>GPTs（ChatGPT）</strong></td>
+            <td>クラウド</td>
+            <td>—</td>
+            <td>メールテンプレートの補助に使用。送付自体は手動。テンプレートは整備済み</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ③ 課題一覧 ===================== -->
+<div id="tab-issues" class="tab-content">
+  <p class="section-title">現状の課題</p>
+  <div class="issues-grid">
+
+    <div class="issue-card high">
+      <div class="issue-header">
+        <span class="priority">重要度：高</span>
+        <span class="issue-title">人手依存・対応遅延</span>
+      </div>
+      <div class="issue-desc">
+        受付完了メール・入金確認・更新案内・返却処理がすべて手動。土日申し込みの対応遅延が常態化しており、顧客から確認電話が入る。よくある質問はほぼ同じ内容のため、Bot化のニーズが高い。テンプレートはすでに整備済み。
+      </div>
+      <div class="impact">→ 機会損失・顧客満足度低下・スタッフ工数過多</div>
+    </div>
+
+    <div class="issue-card high">
+      <div class="issue-header">
+        <span class="priority">重要度：高</span>
+        <span class="issue-title">Office管理の複雑化</span>
+      </div>
+      <div class="issue-desc">
+        ライセンスパターンが複雑に混在（1台1ライセンス、5台1ライセンス、10台1ライセンス、8台2ライセンス、3台3ライセンスなど）。NotionとイカズチはAPIなしで連携しておらず、解約漏れ・ライセンス過剰課金が発生している。
+      </div>
+      <div class="impact">→ 余分なコスト発生・管理ミス多発</div>
+    </div>
+
+    <div class="issue-card high">
+      <div class="issue-header">
+        <span class="priority">重要度：高</span>
+        <span class="issue-title">PC・Office契約期間のズレ</span>
+      </div>
+      <div class="issue-desc">
+        PCとOfficeの契約期間が別管理のため、1〜2日のズレで1ヶ月分余計に課金されるケースが発生。返却時のOffice停止が手動のため停止漏れも起きている。
+      </div>
+      <div class="impact">→ 利益圧迫</div>
+    </div>
+
+    <div class="issue-card mid">
+      <div class="issue-header">
+        <span class="priority">重要度：中</span>
+        <span class="issue-title">入金管理の漏れ・複雑な支払い方式</span>
+      </div>
+      <div class="issue-desc">
+        Squareを都度目視確認しており未回収リスクがある。法人向けに前払い（クレカ）を推進したいが、既存の掛け合算請求・官公庁はクレカ対応不可のため、複数の支払い方式が混在する。
+      </div>
+      <div class="impact">→ キャッシュリスク・未回収発生</div>
+    </div>
+
+    <div class="issue-card mid">
+      <div class="issue-header">
+        <span class="priority">重要度：中</span>
+        <span class="issue-title">請求書運用の複雑さ・システム分断</span>
+      </div>
+      <div class="issue-desc">
+        年払い・半年払いなど個別条件が多い。商蔵奉行（オンプレ・API不可）とTK経理システムが別管理で、請求漏れ・送付漏れのリスクがある。商蔵奉行の切り離しが実現すれば、この問題は大幅に改善できる。
+      </div>
+      <div class="impact">→ 請求漏れ・経理との情報分断</div>
+    </div>
+
+    <div class="issue-card mid">
+      <div class="issue-header">
+        <span class="priority">重要度：中</span>
+        <span class="issue-title">PC残価・回転率管理の非効率</span>
+      </div>
+      <div class="issue-desc">
+        PCの種類が100種類以上あり、毎回商蔵奉行で個別検索して「残り月数×分割金額」を手計算している。何回転しているかは担当2名が感覚で把握しており、利益最大化ができていない。
+      </div>
+      <div class="impact">→ 利益最大化できず・完全な属人化</div>
+    </div>
+
+    <div class="issue-card low">
+      <div class="issue-header">
+        <span class="priority">重要度：低</span>
+        <span class="issue-title">複数契約・案件の混在</span>
+      </div>
+      <div class="issue-desc">
+        同一顧客で更新・再契約・機種変更が混在しており、Notion上での状況把握が困難になってきている。スタッフが3名のため属人的な把握に頼っている部分がある。
+      </div>
+      <div class="impact">→ 管理不能状態に近づいている</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== ④ 改善案 ===================== -->
+<div id="tab-tobe" class="tab-content">
+  <p class="section-title">改善の方向性（To-Be）</p>
+
+  <div class="alert-box alert-blue" style="margin-bottom:1.5rem;">
+    <strong>基本方針：</strong><br>
+    商蔵奉行への依存を段階的に解消し、PCレンタル業務に特化した統合システムを構築する。<br>
+    在庫管理を新システムに移行できれば、請求・売上管理も商蔵奉行から切り離せる可能性がある。<br>
+    <strong>TK経理システムの連携可否が鍵になる。</strong>
+  </div>
+
+  <div class="tobe-group">
+    <div class="tobe-group-title">【優先度：高】すぐに解消したい課題</div>
+    <div class="tobe-grid">
+      <div class="tobe-item priority-h">
+        <div class="tobe-icon">📧</div>
+        <div>
+          <div class="tobe-title">メール自動送信</div>
+          <div class="tobe-desc">受付完了・更新案内・返却リマインドを自動化。テンプレートはすでにあるため実装しやすい。土日も自動対応で確認電話を削減。</div>
+        </div>
+      </div>
+      <div class="tobe-item priority-h">
+        <div class="tobe-icon">🤖</div>
+        <div>
+          <div class="tobe-title">問い合わせBot</div>
+          <div class="tobe-desc">よくある質問はほぼ同じ内容のため、申し込み後の自動返答Botを構築。スタッフ対応を個別対応が必要な案件に絞る。</div>
+        </div>
+      </div>
+      <div class="tobe-item priority-h">
+        <div class="tobe-icon">💳</div>
+        <div>
+          <div class="tobe-title">Square API連携による入金自動確認</div>
+          <div class="tobe-desc">入金を自動検知し、未払いアラートを通知。目視確認の工数をゼロにする。APIが利用可能なため比較的早期に実装できる。</div>
+        </div>
+      </div>
+      <div class="tobe-item priority-h">
+        <div class="tobe-icon">🔗</div>
+        <div>
+          <div class="tobe-title">PC・Office契約の一元管理</div>
+          <div class="tobe-desc">PC契約とOffice契約の期間を同期。PC返却時にOffice停止を自動化し、ズレによる余分な課金を防ぐ。ライセンスと台数の紐付けを可視化。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tobe-group">
+    <div class="tobe-group-title">【優先度：中】システム構築で解消したい課題</div>
+    <div class="tobe-grid">
+      <div class="tobe-item priority-m">
+        <div class="tobe-icon">📦</div>
+        <div>
+          <div class="tobe-title">PC在庫・残価管理の移行</div>
+          <div class="tobe-desc">商蔵奉行から切り離し、月次減価を自動計算。回転率・売却タイミングを数値で可視化。PCの種類100種類以上に対応できるDB設計が必要。</div>
+        </div>
+      </div>
+      <div class="tobe-item priority-m">
+        <div class="tobe-icon">📄</div>
+        <div>
+          <div class="tobe-title">自動請求書発行</div>
+          <div class="tobe-desc">年払い・半年払いなど個別条件に対応した自動発行。TK経理システムへのデータ連携方法も要確認。</div>
+        </div>
+      </div>
+      <div class="tobe-item priority-m">
+        <div class="tobe-icon">☁️</div>
+        <div>
+          <div class="tobe-title">Officeライセンス管理（半自動化）</div>
+          <div class="tobe-desc">イカズチはAPIなしのため、CSVを定期取込みして管理。ライセンス数と契約台数の紐付けを可視化し、解約漏れ・過剰課金を防ぐ。</div>
+        </div>
+      </div>
+      <div class="tobe-item priority-m">
+        <div class="tobe-icon">👥</div>
+        <div>
+          <div class="tobe-title">マルチスタッフ対応・標準化</div>
+          <div class="tobe-desc">3名のスタッフ全員が同じ品質で対応できるよう、業務フローをシステム上で誘導する設計にする。属人化を解消。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert-box alert-green">
+    <strong>💡 専門家への確認ポイント（優先順）</strong><br>
+    ① TK経理システムのAPI連携可否 ―― 売上・入金データを新システムから渡せるか<br>
+    ② Notionを継続利用するか移行するか ―― 600台〜1000台規模での管理耐久性<br>
+    ③ Make / Zapier等の軽量自動化か、専用システムのスクラッチ開発か<br>
+    ④ イカズチCSV取込みの定期バッチ自動化 ―― ファイル取得〜DB取込みフローの設計<br>
+    ⑤ 自社サーバー構築を希望する場合のISMS対応コスト感
+  </div>
+</div>
+
+<!-- ===================== ⑤ Bot構想 ===================== -->
+<div id="tab-bot" class="tab-content">
+  <p class="section-title">問い合わせBot 構想</p>
+
+  <div class="alert-box alert-red" style="margin-bottom:1.3rem;">
+    <strong>🔴 現状の問題：</strong><br>
+    Q&Aページを用意しているにもかかわらず、LINEや電話での問い合わせが止まらない。よくある質問の内容はほぼ同じで、特に<strong>「申し込みできているか不安」「土日に連絡がない」</strong>という問い合わせが多い。
+  </div>
+
+  <!-- チャネル概要 -->
+  <div class="bot-overview">
+    <div class="bot-channel-card web">
+      <div class="ch-icon">💬</div>
+      <div class="ch-title">① Webサイト埋め込みチャット</div>
+      <div class="ch-desc">
+        申し込みページやQ&Aページにチャットウィジェットを設置。24時間365日、よくある質問に即時回答。申し込みの受付確認や次のステップを案内する。
+        <br><br>
+        <strong>メリット：</strong>申し込み直後の不安を即座に解消。確認電話を大幅に削減できる。
+      </div>
+      <span class="ch-tag tag-web">比較的短期で実装可能</span>
+    </div>
+    <div class="bot-channel-card line">
+      <div class="ch-icon">🟢</div>
+      <div class="ch-title">② LINE公式アカウント Bot</div>
+      <div class="ch-desc">
+        LINE Messaging APIを使い、LINEで届いたメッセージに自動返答。トーク画面にQRコードを誘導することで電話問い合わせをLINEに移行させる。
+        <br><br>
+        <strong>メリット：</strong>顧客が慣れ親しんだLINEで完結。電話対応の工数をゼロに近づける。
+      </div>
+      <span class="ch-tag tag-line">LINE Messaging API 利用</span>
+    </div>
+  </div>
+
+  <!-- 対応フロー -->
+  <p class="section-title" style="margin-bottom:0.8rem;">Bot対応フロー</p>
+  <div style="overflow-x:auto; background:white; border-radius:10px; padding:1.2rem; box-shadow:0 1px 4px rgba(0,0,0,0.08); margin-bottom:1.3rem;">
+    <div class="flow-bot">
+      <div class="flow-bot-step">
+        <div class="fb-icon">📲</div>
+        <div class="fb-title">問い合わせ着信</div>
+        <div class="fb-sub">Web or LINE</div>
+      </div>
+      <div class="flow-bot-arrow">▶</div>
+      <div class="flow-bot-step" style="border-top:3px solid #48bb78;">
+        <div class="fb-icon">🤖</div>
+        <div class="fb-title">Bot 自動返答</div>
+        <div class="fb-sub">よくある質問に即時対応</div>
+      </div>
+      <div class="flow-bot-arrow">▶</div>
+      <div class="flow-bot-step">
+        <div class="fb-icon">✅</div>
+        <div class="fb-title">解決</div>
+        <div class="fb-sub">そのまま完結</div>
+      </div>
+      <div class="flow-bot-arrow" style="color:#e2e8f0; font-size:0.8rem; writing-mode:vertical-lr;">or</div>
+      <div class="flow-bot-step" style="border-top:3px solid #f6ad55;">
+        <div class="fb-icon">👤</div>
+        <div class="fb-title">有人対応へ転送</div>
+        <div class="fb-sub">複雑な案件のみ<br>スタッフが対応</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q&A一覧 -->
+  <p class="section-title" style="margin-bottom:0.8rem;">Bot対応するよくある質問（サンプル・後で内容確認）</p>
+  <div class="qa-list" style="margin-bottom:1.3rem;">
+    <div class="qa-item">
+      <div class="q-mark">Q</div>
+      <div>
+        <div class="q-text">申し込みは完了していますか？</div>
+        <div class="a-text">お申し込みが完了すると、ご入力いただいたメールアドレスへ確認メールをお送りしています。届いていない場合は、迷惑メールフォルダをご確認ください。それでも見つからない場合はこちらよりお問い合わせください。</div>
+      </div>
+    </div>
+    <div class="qa-item">
+      <div class="q-mark">Q</div>
+      <div>
+        <div class="q-text">レンタル期間はどのくらいから選べますか？</div>
+        <div class="a-text">1ヶ月・2ヶ月の短期から、1年・2年・3年の長期プランまでお選びいただけます。用途に合わせてご相談ください。</div>
+      </div>
+    </div>
+    <div class="qa-item">
+      <div class="q-mark">Q</div>
+      <div>
+        <div class="q-text">Officeは使えますか？</div>
+        <div class="a-text">はい、オプションでMicrosoft Officeをご利用いただけます。申し込み時に「Officeあり」をご選択ください。</div>
+      </div>
+    </div>
+    <div class="qa-item">
+      <div class="q-mark">Q</div>
+      <div>
+        <div class="q-text">支払い方法は何がありますか？</div>
+        <div class="a-text">クレジットカード（Visa / Mastercard等）または請求書払いに対応しています。法人のお客様は請求書払いもご利用いただけます。</div>
+      </div>
+    </div>
+    <div class="qa-item">
+      <div class="q-mark">Q</div>
+      <div>
+        <div class="q-text">法人でも申し込めますか？</div>
+        <div class="a-text">はい、法人のお客様も多数ご利用いただいております。沖縄電子の既存のお取引先様も歓迎いたします。</div>
+      </div>
+    </div>
+    <div class="qa-item">
+      <div class="q-mark">Q</div>
+      <div>
+        <div class="q-text">返却はどうすればいいですか？</div>
+        <div class="a-text">レンタル期間終了の前に担当者よりご連絡いたします。指定の方法でご返却をお願いしております。詳しくはご連絡時にご案内します。</div>
+      </div>
+    </div>
+    <div class="qa-item">
+      <div class="q-mark">Q</div>
+      <div>
+        <div class="q-text">レンタル中に故障・トラブルが起きた場合は？</div>
+        <div class="a-text">レンタル期間中のトラブルはご連絡いただければ対応いたします。まずはお問い合わせフォームまたはLINEよりご連絡ください。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert-box alert-blue">
+    <strong>💡 実装にあたっての確認ポイント：</strong><br>
+    ① Q&Aの内容は今後共有いただき、サンプルから実際の内容に差し替えが必要<br>
+    ② LINE公式アカウントの開設状況（すでにあるか・新規開設か）<br>
+    ③ 有人対応への切り替えをどのチャネルで受けるか（LINE / メール / 電話）<br>
+    ④ Botで解決できない場合の通知先スタッフの設定
+  </div>
+
+  <div style="margin-top:1rem; background:white; border-radius:8px; padding:0.9rem 1.1rem; box-shadow:0 1px 3px rgba(0,0,0,0.07); font-size:0.8rem; color:#4a5568; line-height:1.8;">
+    💬 <strong>右下のチャットボタンを押すとデモが体験できます</strong>（Q&Aの内容はサンプルです）
+  </div>
+</div>
+
+<!-- ===== CHAT WIDGET ===== -->
+<div id="chatBadge">デモ</div>
+<button id="chatBtn" onclick="toggleChat()">💬</button>
+<div id="chatWindow">
+  <div class="chat-header">
+    <div class="bot-avatar">🤖</div>
+    <div>
+      <div class="bot-name">沖縄電子 サポートBot</div>
+      <div class="bot-status">● 24時間対応中</div>
+    </div>
+    <button class="close-btn" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="quick-replies" id="quickReplies"></div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chatInput" type="text" placeholder="メッセージを入力…" onkeydown="if(event.key==='Enter') sendMsg()">
+    <button class="chat-send" onclick="sendMsg()">➤</button>
+  </div>
+  <div class="demo-label">※ これはデモです。Q&Aは今後の内容に差し替え予定</div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+  /* ===== TAB SWITCHING ===== */
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+    if (name === 'systems') setTimeout(drawConnections, 80);
+  }
+
+  /* ===== DRAW SVG CONNECTIONS ===== */
+  function drawConnections() {
+    const svg = document.getElementById('connectionsSvg');
+    const area = document.getElementById('nodesArea');
+    if (!svg || !area) return;
+    svg.innerHTML = '';
+
+    const areaRect = area.getBoundingClientRect();
+
+    function center(id) {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return {
+        x: r.left - areaRect.left + r.width / 2,
+        y: r.top  - areaRect.top  + r.height / 2,
+        top:    r.top - areaRect.top,
+        bottom: r.top - areaRect.top + r.height,
+        left:   r.left - areaRect.left,
+        right:  r.left - areaRect.left + r.width,
+        w: r.width, h: r.height
+      };
+    }
+
+    const colorMap = {
+      auto:    '#48bb78',
+      manual:  '#fc8181',
+      unknown: '#a0aec0'
+    };
+
+    // Arrow markers
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    ['auto','manual','unknown'].forEach(type => {
+      const color = colorMap[type];
+      const m = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+      m.setAttribute('id', 'arr-' + type);
+      m.setAttribute('markerWidth', '8');
+      m.setAttribute('markerHeight', '6');
+      m.setAttribute('refX', '7');
+      m.setAttribute('refY', '3');
+      m.setAttribute('orient', 'auto');
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', 'M0,0 L0,6 L8,3 z');
+      p.setAttribute('fill', color);
+      m.appendChild(p);
+      defs.appendChild(m);
+    });
+    svg.appendChild(defs);
+
+    const connections = [
+      { from: 'node-form',    to: 'node-notion',   type: 'auto',    label: '自動登録' },
+      { from: 'node-notion',  to: 'node-square',   type: 'manual',  label: '手動' },
+      { from: 'node-notion',  to: 'node-ikazuchi', type: 'manual',  label: '手動' },
+      { from: 'node-notion',  to: 'node-bugyo',    type: 'manual',  label: '手動' },
+      { from: 'node-bugyo',   to: 'node-tk',       type: 'unknown', label: '要確認' },
+      { from: 'node-square',  to: 'node-tk',       type: 'unknown', label: '要確認' },
+    ];
+
+    function drawLine(x1, y1, x2, y2, type, label) {
+      const color = colorMap[type];
+      const isDashed = type !== 'auto';
+
+      // Shorten line slightly at both ends
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.sqrt(dx*dx + dy*dy) || 1;
+      const nx = dx/len, ny = dy/len;
+      const pad = 6;
+      const sx = x1 + nx*pad, sy = y1 + ny*pad;
+      const ex = x2 - nx*18, ey = y2 - ny*18;
+
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', sx); line.setAttribute('y1', sy);
+      line.setAttribute('x2', ex); line.setAttribute('y2', ey);
+      line.setAttribute('stroke', color);
+      line.setAttribute('stroke-width', '2');
+      if (isDashed) line.setAttribute('stroke-dasharray', '7,4');
+      line.setAttribute('marker-end', `url(#arr-${type})`);
+      svg.appendChild(line);
+
+      // Label
+      const mx = (sx + ex) / 2, my = (sy + ey) / 2;
+      const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      bg.setAttribute('x', mx - 22); bg.setAttribute('y', my - 9);
+      bg.setAttribute('width', '44'); bg.setAttribute('height', '16');
+      bg.setAttribute('rx', '5');
+      bg.setAttribute('fill', 'white');
+      bg.setAttribute('stroke', color); bg.setAttribute('stroke-width', '1.2');
+      svg.appendChild(bg);
+
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('x', mx); txt.setAttribute('y', my + 3.5);
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('font-size', '9');
+      txt.setAttribute('fill', color);
+      txt.setAttribute('font-weight', '700');
+      txt.setAttribute('font-family', 'Hiragino Sans, Yu Gothic UI, sans-serif');
+      txt.textContent = label;
+      svg.appendChild(txt);
+    }
+
+    connections.forEach(conn => {
+      const f = center(conn.from);
+      const t = center(conn.to);
+      if (f && t) drawLine(f.x, f.y, t.x, t.y, conn.type, conn.label);
+    });
+  }
+
+  /* ===== TOOLTIP ===== */
+  const tooltip = document.getElementById('tooltip');
+  const tips = {
+    'node-form':     '申込みフォーム\nNotionに埋め込み済み\n入力データはDBに自動登録',
+    'node-notion':   'Notion 案件DB\n案件・顧客・契約情報を管理\nリマインド機能も使用中',
+    'node-square':   'Square（クレカ決済）\nAPI連携が可能\n現在は手動でフォーム送付・入金確認',
+    'node-ikazuchi': 'イカズチ（ダイワボウ）\nOfficeライセンス管理\nAPIなし・CSVダウンロードのみ\n開通・停止はすべて手動',
+    'node-bugyo':    '商蔵奉行\n販売管理・在庫・残価管理\nオンプレのためAPI不可\n在庫管理移行後に切り離し検討',
+    'node-tk':       'TK系経理システム\n入金・経理管理\nAPI連携可否は要確認',
+    'node-gpts':     'GPTs（ChatGPT）\nメールテンプレート補助\n送付自体は手動',
+  };
+
+  document.querySelectorAll('.sys-node').forEach(node => {
+    node.addEventListener('mouseenter', () => {
+      const t = tips[node.id];
+      if (t) { tooltip.innerHTML = t.replace(/\n/g,'<br>'); tooltip.style.display = 'block'; }
+    });
+    node.addEventListener('mousemove', e => {
+      tooltip.style.left = (e.clientX + 14) + 'px';
+      tooltip.style.top  = (e.clientY - 8)  + 'px';
+    });
+    node.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+  });
+
+  // Draw on load if systems tab somehow active
+  window.addEventListener('resize', () => {
+    if (document.getElementById('tab-systems').classList.contains('active')) drawConnections();
+  });
+
+  /* ===== CHAT BOT ===== */
+  const qaData = [
+    {
+      keys: ['申し込み','完了','できて','届','確認','メール'],
+      q: '申し込みは完了していますか？',
+      a: 'お申し込みが完了すると、ご入力いただいたメールアドレスへ確認メールをお送りしています。\n\n届いていない場合は、迷惑メールフォルダをご確認ください。それでも見つからない場合はお気軽にご連絡ください。'
+    },
+    {
+      keys: ['期間','何ヶ月','何年','どのくらい','短期','長期'],
+      q: 'レンタル期間を教えてください',
+      a: '1ヶ月・2ヶ月の短期から、1年・2年・3年の長期プランまでお選びいただけます。\n\nお気軽にご希望をご相談ください。'
+    },
+    {
+      keys: ['office','Office','オフィス','ワード','エクセル','word','excel'],
+      q: 'Officeは使えますか？',
+      a: 'はい、オプションでMicrosoft Officeをご利用いただけます。\n\n申し込み時に「Officeあり」をご選択ください。'
+    },
+    {
+      keys: ['支払','クレカ','クレジット','請求書','振込','料金','費用','いくら'],
+      q: '支払い方法について',
+      a: 'クレジットカード（Visa / Mastercard等）または請求書払いに対応しています。\n\n法人のお客様は請求書払いもご利用いただけます。'
+    },
+    {
+      keys: ['法人','会社','企業','corporate'],
+      q: '法人でも申し込めますか？',
+      a: 'はい、法人のお客様も多数ご利用いただいております。\n\n沖縄電子の既存のお取引先様も歓迎しております。'
+    },
+    {
+      keys: ['返却','返す','返し','返品'],
+      q: '返却方法を教えてください',
+      a: 'レンタル期間終了前に担当者よりご連絡いたします。指定の方法でご返却をお願いしております。\n\n詳しくはご連絡時にご案内します。'
+    },
+    {
+      keys: ['故障','壊','トラブル','動かない','修理'],
+      q: 'レンタル中に故障した場合は？',
+      a: 'レンタル期間中のトラブルはご連絡いただければ対応いたします。\n\nまずはお問い合わせフォームまたはLINEよりご連絡ください。'
+    },
+    {
+      keys: ['キャンセル','解約','取り消し'],
+      q: 'キャンセルはできますか？',
+      a: 'キャンセルについては、レンタル開始前か開始後かによって対応が異なります。\n\n詳しくは担当者へご確認ください。'
+    },
+    {
+      keys: ['在庫','ありますか','何台','機種'],
+      q: '在庫はありますか？',
+      a: '豊富な在庫を保有しております（600台以上）。\n\nご希望の機種・台数についてはお問い合わせいただければご確認します。'
+    },
+  ];
+
+  const greetings = ['こんにちは','こんにちわ','はじめまして','よろしく','hello','Hello'];
+  const defaultReply = 'ご質問ありがとうございます。\n\n担当者より改めてご連絡いたします。お急ぎの場合はお電話でもご対応しております。';
+
+  let chatOpen = false;
+  let initialized = false;
+
+  function toggleChat() {
+    chatOpen = !chatOpen;
+    const win = document.getElementById('chatWindow');
+    const badge = document.getElementById('chatBadge');
+    if (chatOpen) {
+      win.classList.add('open');
+      badge.style.display = 'none';
+      document.getElementById('chatBtn').textContent = '✕';
+      if (!initialized) { initChat(); initialized = true; }
+    } else {
+      win.classList.remove('open');
+      document.getElementById('chatBtn').textContent = '💬';
+    }
+  }
+
+  function initChat() {
+    addMsg('bot', 'こんにちは！沖縄電子 サポートBotです 😊\n\nPCレンタルについてお気軽にご質問ください。よくある質問はボタンからも選べます。');
+    setTimeout(() => {
+      showQuickReplies([
+        '申し込みの確認',
+        'レンタル期間',
+        'Officeについて',
+        '支払い方法',
+        '返却方法',
+      ]);
+    }, 400);
+  }
+
+  function addMsg(role, text) {
+    const msgs = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'msg ' + role;
+    const html = role === 'bot'
+      ? `<div class="msg-avatar">🤖</div><div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div>`
+      : `<div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div>`;
+    div.innerHTML = html;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function showQuickReplies(items) {
+    const qr = document.getElementById('quickReplies');
+    qr.innerHTML = '';
+    items.forEach(item => {
+      const btn = document.createElement('button');
+      btn.className = 'qr-btn';
+      btn.textContent = item;
+      btn.onclick = () => { handleInput(item); };
+      qr.appendChild(btn);
+    });
+  }
+
+  function handleInput(text) {
+    addMsg('user', text);
+    document.getElementById('quickReplies').innerHTML = '';
+    setTimeout(() => {
+      if (greetings.some(g => text.includes(g))) {
+        addMsg('bot', 'こんにちは！何かご不明な点はありますか？');
+        showQuickReplies(['申し込みの確認','レンタル期間','Officeについて','支払い方法']);
+        return;
+      }
+      const matched = qaData.find(qa => qa.keys.some(k => text.includes(k)));
+      if (matched) {
+        addMsg('bot', matched.a);
+        setTimeout(() => {
+          addMsg('bot', '他にご質問はありますか？');
+          showQuickReplies(['申し込みの確認','レンタル期間','Officeについて','返却方法','担当者に相談したい']);
+        }, 600);
+      } else if (text.includes('担当') || text.includes('相談') || text.includes('電話') || text.includes('人間')) {
+        addMsg('bot', '担当者へおつなぎします。\n\n営業時間内に折り返しご連絡いたします。お急ぎの場合はお電話でもご対応しております。');
+      } else {
+        addMsg('bot', defaultReply);
+        setTimeout(() => showQuickReplies(['申し込みの確認','レンタル期間','Officeについて','支払い方法']), 400);
+      }
+    }, 450);
+  }
+
+  function sendMsg() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    handleInput(text);
+  }
+</script>
+</body>
+</html>
